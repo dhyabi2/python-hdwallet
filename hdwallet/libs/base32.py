@@ -24,6 +24,10 @@ def decode(data: str, custom_alphabet: Optional[str] = None) -> str:
     try:
         data_decode = add_padding(data)
         if custom_alphabet:
+            # Characters outside the custom alphabet would otherwise pass through the
+            # translation unchanged and be decoded with their standard Base32 values
+            if any(char not in custom_alphabet and char != "=" for char in data):
+                raise ValueError("Invalid Base32 string")
             data_decode = translate_alphabet(data_decode, custom_alphabet, alphabet)
 
         return base64.b32decode(data_decode).hex()
